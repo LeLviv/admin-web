@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut, Menu, X } from "lucide-react";
 import { ADMIN_NAV_ITEMS } from "@/config/navigation";
+import { ThemeSelector } from "@/components/theme-selector";
 import { Button } from "@/components/ui/button";
 
 export function AdminShell({
@@ -18,11 +19,6 @@ export function AdminShell({
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [signingOut, setSigningOut] = React.useState(false);
-
-  const coreItems = ADMIN_NAV_ITEMS.filter((item) => item.section === "core");
-  const extensibleItems = ADMIN_NAV_ITEMS.filter(
-    (item) => item.section === "extensible"
-  );
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -52,7 +48,7 @@ export function AdminShell({
         </div>
 
         <nav className="space-y-1" aria-label="Main navigation">
-          {coreItems.map((item) => {
+          {ADMIN_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href);
             return (
@@ -72,39 +68,11 @@ export function AdminShell({
             );
           })}
         </nav>
-
-        {extensibleItems.length > 0 ? (
-          <div className="border-t border-border pt-4">
-            <p className="mb-2 px-2.5 text-[11px] font-medium uppercase tracking-wider text-text-muted">
-              Workspace
-            </p>
-            <nav className="space-y-1" aria-label="Extensible modules">
-              {extensibleItems.map((item) => {
-                const Icon = item.icon;
-                const active = isActive(item.href);
-                return (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors ${
-                      active
-                        ? "bg-surface-muted font-medium text-text"
-                        : "text-text-muted hover:bg-surface-muted/60 hover:text-text"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-        ) : null}
       </div>
 
-      <div className="border-t border-border pt-4">
-        <div className="mb-3 px-2">
+      <div className="space-y-3 border-t border-border pt-4">
+        <ThemeSelector />
+        <div className="px-2">
           <p className="truncate text-xs font-medium text-text">
             {username || "Administrator"}
           </p>
@@ -155,14 +123,17 @@ export function AdminShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 items-center justify-between border-b border-border bg-surface px-4 md:hidden">
           <span className="text-sm font-semibold text-text">LeLviv Admin</span>
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            className="rounded-md p-1.5 text-text-muted hover:bg-surface-muted"
-            aria-label="Open menu"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            <ThemeSelector compact />
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className="rounded-md p-1.5 text-text-muted hover:bg-surface-muted"
+              aria-label="Open menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          </div>
         </header>
 
         <main className="mx-auto w-full max-w-5xl flex-1 p-5 md:p-8">
