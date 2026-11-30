@@ -3,7 +3,20 @@ import { cookies } from "next/headers";
 export const AUTH_COOKIE_NAME = "lelviv_admin_token";
 
 export function getBackendUrl(): string {
-  return (process.env.BACKEND_URL || "http://127.0.0.1:8080").replace(/\/+$/, "");
+  const raw = process.env.BACKEND_URL?.trim();
+  if (raw) {
+    return raw.replace(/\/+$/, "");
+  }
+
+  const host = process.env.BACKEND_HOST?.trim();
+  if (host) {
+    const port = process.env.BACKEND_PORT?.trim() || "8080";
+    const hasScheme = host.startsWith("http://") || host.startsWith("https://");
+    const base = (hasScheme ? host : `http://${host}`).replace(/\/+$/, "");
+    return /:\d+$/.test(base) || !port ? base : `${base}:${port}`;
+  }
+
+  return "http://127.0.0.1:8080";
 }
 
 export async function getAuthToken(): Promise<string | null> {

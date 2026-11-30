@@ -4,6 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import { ExternalLink, Eye, MapPin } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api-client";
+import { resolveMediaUrl } from "@/lib/media";
 import type { ComplaintDto, PageResponse } from "@/lib/types";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -109,20 +110,34 @@ export default function ComplaintsPage() {
       ) : (
         <Card>
           <div className="divide-y divide-border">
-            {complaints.map((c) => (
+            {complaints.map((c) => {
+              const photoSrc = resolveMediaUrl(c.photoPath);
+              return (
               <div
                 key={c.id}
                 className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
               >
-                <div className="min-w-0 space-y-1">
-                  <div className="flex items-center gap-2 text-xs text-text-muted">
-                    <span className="font-mono">#{c.id}</span>
-                    <span>·</span>
-                    <span className="font-medium text-text">{c.author}</span>
-                    <span>·</span>
-                    <span>{new Date(c.createdAt).toLocaleString()}</span>
+                <div className="flex min-w-0 items-start gap-3">
+                  {photoSrc ? (
+                    <Image
+                      src={photoSrc}
+                      alt={`Complaint ${c.id}`}
+                      width={48}
+                      height={48}
+                      unoptimized
+                      className="h-12 w-12 shrink-0 rounded-md border border-border object-cover bg-surface-muted"
+                    />
+                  ) : null}
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2 text-xs text-text-muted">
+                      <span className="font-mono">#{c.id}</span>
+                      <span>·</span>
+                      <span className="font-medium text-text">{c.author}</span>
+                      <span>·</span>
+                      <span>{new Date(c.createdAt).toLocaleString()}</span>
+                    </div>
+                    <p className="line-clamp-2 text-sm text-text">{c.problem}</p>
                   </div>
-                  <p className="line-clamp-2 text-sm text-text">{c.problem}</p>
                 </div>
 
                 <Button
@@ -135,7 +150,8 @@ export default function ComplaintsPage() {
                   <span>Inspect</span>
                 </Button>
               </div>
-            ))}
+              );
+            })}
           </div>
         </Card>
       )}
@@ -212,21 +228,36 @@ export default function ComplaintsPage() {
                 </div>
               ) : null}
 
-              {selected.photoPath ? (
-                <div>
-                  <p className="mb-1.5 text-xs font-medium text-text-muted">
-                    Attachment
-                  </p>
-                  <Image
-                    src={selected.photoPath}
-                    alt={`Complaint ${selected.id}`}
-                    width={640}
-                    height={360}
-                    unoptimized
-                    className="max-h-72 w-full rounded-md border border-border object-contain bg-surface-muted"
-                  />
-                </div>
-              ) : null}
+              {(() => {
+                const selectedPhotoSrc = resolveMediaUrl(selected.photoPath);
+                if (!selectedPhotoSrc) return null;
+                return (
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <p className="text-xs font-medium text-text-muted">
+                        Attachment
+                      </p>
+                      <a
+                        href={selectedPhotoSrc}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-info hover:underline"
+                      >
+                        <span>Open image</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
+                    <Image
+                      src={selectedPhotoSrc}
+                      alt={`Complaint ${selected.id}`}
+                      width={640}
+                      height={360}
+                      unoptimized
+                      className="max-h-72 w-full rounded-md border border-border object-contain bg-surface-muted"
+                    />
+                  </div>
+                );
+              })()}
             </div>
           ) : null}
         </DialogContent>

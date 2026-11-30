@@ -4,6 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api-client";
+import { resolveMediaUrl } from "@/lib/media";
 import type { EventRequestPayload, EventResponse, PageResponse } from "@/lib/types";
 import { PageHeader } from "@/components/page-header";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
@@ -298,19 +299,29 @@ export default function EventsPage() {
         </Card>
       ) : (
         <div className="space-y-3">
-          {events.map((ev) => (
+          {events.map((ev) => {
+            const thumbSrc = resolveMediaUrl(ev.thumbnailUrl);
+            return (
             <Card key={ev.id}>
               <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-4 min-w-0">
-                  {ev.thumbnailUrl ? (
-                    <Image
-                      src={ev.thumbnailUrl}
-                      alt={ev.title}
-                      width={56}
-                      height={56}
-                      unoptimized
-                      className="h-14 w-14 shrink-0 rounded-md border border-border object-cover"
-                    />
+                  {thumbSrc ? (
+                    <a
+                      href={thumbSrc}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="shrink-0"
+                      title="Open thumbnail"
+                    >
+                      <Image
+                        src={thumbSrc}
+                        alt={ev.title}
+                        width={56}
+                        height={56}
+                        unoptimized
+                        className="h-14 w-14 rounded-md border border-border object-cover transition-opacity hover:opacity-85"
+                      />
+                    </a>
                   ) : null}
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -353,7 +364,8 @@ export default function EventsPage() {
                 </div>
               </CardContent>
             </Card>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -484,6 +496,26 @@ export default function EventsPage() {
               <Label htmlFor="ev-thumb">
                 Thumbnail {editingEvent ? "(leave empty to keep current)" : ""}
               </Label>
+              {editingEvent && resolveMediaUrl(editingEvent.thumbnailUrl) ? (
+                <div className="mb-2 flex items-center gap-3">
+                  <Image
+                    src={resolveMediaUrl(editingEvent.thumbnailUrl)!}
+                    alt={editingEvent.title}
+                    width={48}
+                    height={48}
+                    unoptimized
+                    className="h-12 w-12 rounded-md border border-border object-cover"
+                  />
+                  <a
+                    href={resolveMediaUrl(editingEvent.thumbnailUrl)!}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs text-info hover:underline"
+                  >
+                    View current thumbnail
+                  </a>
+                </div>
+              ) : null}
               <Input
                 id="ev-thumb"
                 type="file"
