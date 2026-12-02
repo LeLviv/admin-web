@@ -27,6 +27,8 @@ COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY docker/apache.conf /etc/apache2/conf.d/lelviv-admin.conf
 
+USER node
+
 EXPOSE 80
 
 CMD ["sh", "-c", "HOSTNAME=127.0.0.1 PORT=3000 node /app/server.js & exec httpd -D FOREGROUND"]
