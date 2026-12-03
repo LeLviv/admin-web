@@ -62,10 +62,14 @@ export async function POST(request: NextRequest) {
       username,
     });
 
+    const isHttps =
+      request.nextUrl.protocol === "https:" ||
+      request.headers.get("x-forwarded-proto") === "https";
+
     response.cookies.set(AUTH_COOKIE_NAME, data.token, {
       httpOnly: true,
       sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
+      secure: isHttps,
       path: "/",
       maxAge: 60 * 60 * 24, // Matches backend 24h JWT expiration
     });

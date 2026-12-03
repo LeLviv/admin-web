@@ -3,11 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
   CalendarDays,
   ClipboardList,
   MessageSquareWarning,
-  Puzzle,
   Siren,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
@@ -18,13 +16,7 @@ import type {
   SurveyResponseDto,
 } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
 
 export default function DashboardOverviewPage() {
@@ -146,51 +138,6 @@ export default function DashboardOverviewPage() {
           </Card>
         </Link>
       </div>
-
-      <Card className="mt-6">
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Puzzle className="h-4 w-4 text-text-muted" />
-              <CardTitle>Extensible Workspace</CardTitle>
-            </div>
-            <Link
-              href="/dashboard/modules"
-              className="inline-flex items-center gap-1 text-xs font-medium text-text-muted hover:text-text"
-            >
-              <span>Open modules</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-          <CardDescription>
-            Reserved space for future administrative features and integrations.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-md border border-dashed border-border p-4">
-              <p className="text-xs font-medium text-text">Moderation Queue</p>
-              <p className="mt-1 text-xs text-text-muted">
-                Slot reserved for user & content moderation tools.
-              </p>
-            </div>
-            <div className="rounded-md border border-dashed border-border p-4">
-              <p className="text-xs font-medium text-text">
-                Push Broadcasts
-              </p>
-              <p className="mt-1 text-xs text-text-muted">
-                Slot reserved for custom Firebase announcements.
-              </p>
-            </div>
-            <div className="rounded-md border border-dashed border-border p-4">
-              <p className="text-xs font-medium text-text">System & Weather</p>
-              <p className="mt-1 text-xs text-text-muted">
-                Slot reserved for cache controls and diagnostics.
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }

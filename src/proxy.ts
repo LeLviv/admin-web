@@ -3,6 +3,7 @@ import { AUTH_COOKIE_NAME } from "@/lib/server-auth";
 
 export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
+
   const hasToken = request.cookies.has(AUTH_COOKIE_NAME);
 
   if (pathname.startsWith("/dashboard") && !hasToken) {
