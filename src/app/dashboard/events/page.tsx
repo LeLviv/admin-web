@@ -45,11 +45,14 @@ export default function EventsPage() {
   // Form fields
   const [title, setTitle] = React.useState("");
   const [host, setHost] = React.useState("");
+  const [category, setCategory] = React.useState("");
   const [description, setDescription] = React.useState("");
   const [eventStart, setEventStart] = React.useState("");
   const [eventEnd, setEventEnd] = React.useState("");
   const [location, setLocation] = React.useState("");
+  const [closestStation, setClosestStation] = React.useState("");
   const [price, setPrice] = React.useState("0");
+  const [electricityGroup, setElectricityGroup] = React.useState("");
   const [url, setUrl] = React.useState("");
   const [thumbnail, setThumbnail] = React.useState<File | null>(null);
   const [formError, setFormError] = React.useState<string | null>(null);
@@ -134,11 +137,14 @@ export default function EventsPage() {
     setEditingEvent(null);
     setTitle("");
     setHost("");
+    setCategory("");
     setDescription("");
     setEventStart("");
     setEventEnd("");
     setLocation("");
+    setClosestStation("");
     setPrice("0");
+    setElectricityGroup("");
     setUrl("");
     setThumbnail(null);
     setFormError(null);
@@ -149,11 +155,14 @@ export default function EventsPage() {
     setEditingEvent(ev);
     setTitle(ev.title);
     setHost(ev.host);
+    setCategory(ev.category || "");
     setDescription(ev.description || "");
     setEventStart(toLocalInput(ev.eventStart));
     setEventEnd(toLocalInput(ev.eventEnd));
     setLocation(ev.location);
+    setClosestStation(ev.closestStation || "");
     setPrice(String(ev.price));
+    setElectricityGroup(ev.electricityGroup || "");
     setUrl(ev.url || "");
     setThumbnail(null);
     setFormError(null);
@@ -178,11 +187,14 @@ export default function EventsPage() {
     const payload: EventRequestPayload = {
       title: title.trim(),
       host: host.trim(),
+      category: category.trim() || undefined,
       description: description.trim() || undefined,
       eventStart: toLocalDateTimeString(eventStart),
       eventEnd: eventEnd ? toLocalDateTimeString(eventEnd) : null,
       location: location.trim(),
+      closestStation: closestStation.trim() || undefined,
       price: parsedPrice,
+      electricityGroup: electricityGroup.trim() || undefined,
       url: url.trim() || undefined,
     };
 
@@ -446,6 +458,57 @@ export default function EventsPage() {
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
               />
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <Label htmlFor="ev-category">Category</Label>
+                <Input
+                  id="ev-category"
+                  maxLength={256}
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="ev-station">Closest Station</Label>
+                <Input
+                  id="ev-station"
+                  maxLength={256}
+                  placeholder="Bus/tram stop"
+                  value={closestStation}
+                  onChange={(e) => setClosestStation(e.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="ev-electricity">Electricity Group</Label>
+                <select
+                  id="ev-electricity"
+                  value={electricityGroup}
+                  onChange={(e) => setElectricityGroup(e.target.value)}
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                >
+                  <option value="">None</option>
+                  {[
+                    "1.1",
+                    "1.2",
+                    "2.1",
+                    "2.2",
+                    "3.1",
+                    "3.2",
+                    "4.1",
+                    "4.2",
+                    "5.1",
+                    "5.2",
+                    "6.1",
+                    "6.2",
+                  ].map((group) => (
+                    <option key={group} value={group}>
+                      {group}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">

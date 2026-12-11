@@ -13,24 +13,30 @@ export interface EventResponse {
   id: number;
   title: string;
   host: string;
+  category: string | null;
   thumbnailUrl: string | null;
   description: string | null;
   createdAt: string;
   eventStart: string;
   eventEnd: string | null;
   location: string;
+  closestStation: string | null;
   price: number;
+  electricityGroup: string | null;
   url: string | null;
 }
 
 export interface EventRequestPayload {
   title: string;
   host: string;
+  category?: string;
   description?: string;
   eventStart: string;
   eventEnd?: string | null;
   location: string;
+  closestStation?: string;
   price: number;
+  electricityGroup?: string;
   url?: string;
 }
 
