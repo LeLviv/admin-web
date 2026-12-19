@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Pencil, Plus, Search, Tags, Trash2 } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api-client";
 import { resolveMediaUrl } from "@/lib/media";
 import type { EventRequestPayload, EventResponse, PageResponse } from "@/lib/types";
@@ -32,7 +32,11 @@ export default function EventsPage() {
   const [totalElements, setTotalElements] = React.useState(0);
   const [loading, setLoading] = React.useState(true);
 
+  const [categories, setCategories] = React.useState<string[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = React.useState(true);
+
   const [searchTitle, setSearchTitle] = React.useState("");
+  const [filterCategory, setFilterCategory] = React.useState("");
   const [freeOnly, setFreeOnly] = React.useState(false);
   const [upcomingOnly, setUpcomingOnly] = React.useState(false);
 
@@ -42,7 +46,16 @@ export default function EventsPage() {
   );
   const [saving, setSaving] = React.useState(false);
 
-  // Form fields
+  // Category management modal state
+  const [categoriesOpen, setCategoriesOpen] = React.useState(false);
+  const [newCategoryName, setNewCategoryName] = React.useState("");
+  const [categorySaving, setCategorySaving] = React.useState(false);
+  const [categoryError, setCategoryError] = React.useState<string | null>(null);
+  const [deletingCategory, setDeletingCategory] = React.useState<string | null>(
+    null
+  );
+
+  // Event form fields
   const [title, setTitle] = React.useState("");
   const [host, setHost] = React.useState("");
   const [category, setCategory] = React.useState("");
@@ -62,6 +75,22 @@ export default function EventsPage() {
   );
   const [deleting, setDeleting] = React.useState(false);
 
+  const loadCategories = React.useCallback(async () => {
+    setCategoriesLoading(true);
+    try {
+      const data = await apiFetch<string[]>("api/v1/events/categories");
+      setCategories(data);
+    } catch (err) {
+      notify({
+        title: "Failed to load categories",
+        description: err instanceof ApiError ? err.message : undefined,
+        tone: "error",
+      });
+    } finally {
+      setCategoriesLoading(false);
+    }
+  }, [notify]);
+
   const loadEvents = React.useCallback(
     async (targetPage: number) => {
       setLoading(true);
@@ -74,6 +103,9 @@ export default function EventsPage() {
         });
         if (searchTitle.trim()) {
           params.set("title", searchTitle.trim());
+        }
+        if (filterCategory) {
+          params.set("category", filterCategory);
         }
         const data = await apiFetch<PageResponse<EventResponse>>(
           `api/v1/events?${params.toString()}`
@@ -92,8 +124,31 @@ export default function EventsPage() {
         setLoading(false);
       }
     },
-    [freeOnly, notify, searchTitle, upcomingOnly]
+    [filterCategory, freeOnly, notify, searchTitle, upcomingOnly]
   );
+
+  React.useEffect(() => {
+    let active = true;
+    apiFetch<string[]>("api/v1/events/categories")
+      .then((data) => {
+        if (active) setCategories(data);
+      })
+      .catch((err) => {
+        if (active) {
+          notify({
+            title: "Failed to load categories",
+            description: err instanceof ApiError ? err.message : undefined,
+            tone: "error",
+          });
+        }
+      })
+      .finally(() => {
+        if (active) setCategoriesLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [notify]);
 
   React.useEffect(() => {
     let active = true;
@@ -105,6 +160,9 @@ export default function EventsPage() {
     });
     if (searchTitle.trim()) {
       params.set("title", searchTitle.trim());
+    }
+    if (filterCategory) {
+      params.set("category", filterCategory);
     }
     apiFetch<PageResponse<EventResponse>>(
       `api/v1/events?${params.toString()}`
@@ -131,7 +189,7 @@ export default function EventsPage() {
     return () => {
       active = false;
     };
-  }, [freeOnly, notify, searchTitle, upcomingOnly]);
+  }, [filterCategory, freeOnly, notify, searchTitle, upcomingOnly]);
 
   function openCreate() {
     setEditingEvent(null);
@@ -254,16 +312,76 @@ export default function EventsPage() {
     }
   }
 
+  async function handleAddCategory(e: React.FormEvent) {
+    e.preventDefault();
+    const trimmed = newCategoryName.trim();
+    if (!trimmed) return;
+
+    setCategoryError(null);
+    setCategorySaving(true);
+    try {
+      const params = new URLSearchParams({ name: trimmed });
+      await apiFetch<string>(
+        `api/admin/events/categories?${params.toString()}`,
+        { method: "POST" }
+      );
+      setNewCategoryName("");
+      notify({ title: "Category added", tone: "success" });
+      await loadCategories();
+    } catch (err) {
+      setCategoryError(
+        err instanceof ApiError ? err.message : "Failed to add category."
+      );
+    } finally {
+      setCategorySaving(false);
+    }
+  }
+
+  async function handleRemoveCategory(name: string) {
+    setCategoryError(null);
+    setDeletingCategory(name);
+    try {
+      await apiFetch<void>(
+        `api/admin/events/categories/${encodeURIComponent(name)}`,
+        { method: "DELETE" }
+      );
+      if (filterCategory === name) {
+        setFilterCategory("");
+      }
+      notify({ title: "Category removed", tone: "success" });
+      await loadCategories();
+    } catch (err) {
+      setCategoryError(
+        err instanceof ApiError ? err.message : "Failed to remove category."
+      );
+    } finally {
+      setDeletingCategory(null);
+    }
+  }
+
   return (
     <div>
       <PageHeader
         title="Events"
         description={`Create, update, and remove public events (${totalElements} total).`}
         actions={
-          <Button onClick={openCreate}>
-            <Plus className="h-4 w-4" />
-            <span>New Event</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setNewCategoryName("");
+                setCategoryError(null);
+                setCategoriesOpen(true);
+              }}
+            >
+              <Tags className="h-4 w-4" />
+              <span>Manage Categories</span>
+            </Button>
+            <Button onClick={openCreate}>
+              <Plus className="h-4 w-4" />
+              <span>New Event</span>
+            </Button>
+          </div>
         }
       />
 
@@ -278,6 +396,19 @@ export default function EventsPage() {
               onChange={(e) => setSearchTitle(e.target.value)}
             />
           </div>
+          <select
+            aria-label="Filter by category"
+            value={filterCategory}
+            onChange={(e) => setFilterCategory(e.target.value)}
+            className="flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring sm:w-48"
+          >
+            <option value="">All categories</option>
+            {categories.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
           <label className="inline-flex items-center gap-2 text-xs text-text cursor-pointer">
             <input
               type="checkbox"
@@ -314,68 +445,71 @@ export default function EventsPage() {
           {events.map((ev) => {
             const thumbSrc = resolveMediaUrl(ev.thumbnailUrl);
             return (
-            <Card key={ev.id}>
-              <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-start gap-4 min-w-0">
-                  {thumbSrc ? (
-                    <a
-                      href={thumbSrc}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="shrink-0"
-                      title="Open thumbnail"
-                    >
-                      <Image
-                        src={thumbSrc}
-                        alt={ev.title}
-                        width={56}
-                        height={56}
-                        unoptimized
-                        className="h-14 w-14 rounded-md border border-border object-cover transition-opacity hover:opacity-85"
-                      />
-                    </a>
-                  ) : null}
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="truncate text-sm font-semibold text-text">
-                        {ev.title}
-                      </h3>
-                      <Badge tone={ev.price === 0 ? "success" : "neutral"}>
-                        {ev.price === 0 ? "Free" : `${ev.price} UAH`}
-                      </Badge>
+              <Card key={ev.id}>
+                <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-start gap-4 min-w-0">
+                    {thumbSrc ? (
+                      <a
+                        href={thumbSrc}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="shrink-0"
+                        title="Open thumbnail"
+                      >
+                        <Image
+                          src={thumbSrc}
+                          alt={ev.title}
+                          width={56}
+                          height={56}
+                          unoptimized
+                          className="h-14 w-14 rounded-md border border-border object-cover transition-opacity hover:opacity-85"
+                        />
+                      </a>
+                    ) : null}
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="truncate text-sm font-semibold text-text">
+                          {ev.title}
+                        </h3>
+                        <Badge tone={ev.price === 0 ? "success" : "neutral"}>
+                          {ev.price === 0 ? "Free" : `${ev.price} UAH`}
+                        </Badge>
+                        {ev.category ? (
+                          <Badge tone="neutral">{ev.category}</Badge>
+                        ) : null}
+                      </div>
+                      <p className="mt-0.5 text-xs text-text-muted">
+                        {ev.host} · {ev.location}
+                      </p>
+                      <p className="mt-1 text-xs text-text-muted">
+                        {new Date(ev.eventStart).toLocaleString()}
+                        {ev.eventEnd
+                          ? ` — ${new Date(ev.eventEnd).toLocaleString()}`
+                          : ""}
+                      </p>
                     </div>
-                    <p className="mt-0.5 text-xs text-text-muted">
-                      {ev.host} · {ev.location}
-                    </p>
-                    <p className="mt-1 text-xs text-text-muted">
-                      {new Date(ev.eventStart).toLocaleString()}
-                      {ev.eventEnd
-                        ? ` — ${new Date(ev.eventEnd).toLocaleString()}`
-                        : ""}
-                    </p>
                   </div>
-                </div>
 
-                <div className="flex shrink-0 items-center gap-2">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => openEdit(ev)}
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                    <span>Edit</span>
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setDeleteTarget(ev)}
-                    aria-label={`Delete ${ev.title}`}
-                  >
-                    <Trash2 className="h-3.5 w-3.5 text-danger" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => openEdit(ev)}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                      <span>Edit</span>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setDeleteTarget(ev)}
+                      aria-label={`Delete ${ev.title}`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5 text-danger" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
             );
           })}
         </div>
@@ -406,6 +540,78 @@ export default function EventsPage() {
           </div>
         </div>
       ) : null}
+
+      <Dialog open={categoriesOpen} onOpenChange={setCategoriesOpen}>
+        <DialogContent
+          title="Event Categories"
+          description="Add or remove categories available for events."
+        >
+          <div className="space-y-4">
+            <form onSubmit={handleAddCategory} className="flex gap-2">
+              <Input
+                placeholder="New category name..."
+                maxLength={256}
+                value={newCategoryName}
+                onChange={(e) => setNewCategoryName(e.target.value)}
+              />
+              <Button
+                type="submit"
+                disabled={categorySaving || !newCategoryName.trim()}
+              >
+                <Plus className="h-4 w-4" />
+                <span>{categorySaving ? "Adding..." : "Add"}</span>
+              </Button>
+            </form>
+
+            {categoryError ? (
+              <p className="rounded-md border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-danger">
+                {categoryError}
+              </p>
+            ) : null}
+
+            {categoriesLoading ? (
+              <p className="py-6 text-center text-xs text-text-muted">
+                Loading categories...
+              </p>
+            ) : categories.length === 0 ? (
+              <p className="rounded-md border border-border py-6 text-center text-xs text-text-muted">
+                No categories yet. Add one above.
+              </p>
+            ) : (
+              <ul className="max-h-64 divide-y divide-border overflow-y-auto rounded-md border border-border">
+                {categories.map((cat) => (
+                  <li
+                    key={cat}
+                    className="flex items-center justify-between px-3 py-2 text-sm text-text"
+                  >
+                    <span className="truncate">{cat}</span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={deletingCategory === cat}
+                      onClick={() => void handleRemoveCategory(cat)}
+                      aria-label={`Remove ${cat}`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5 text-danger" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="flex justify-end pt-1">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setCategoriesOpen(false)}
+              >
+                Done
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
         <DialogContent
@@ -463,12 +669,25 @@ export default function EventsPage() {
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
                 <Label htmlFor="ev-category">Category</Label>
-                <Input
+                <select
                   id="ev-category"
-                  maxLength={256}
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                />
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                >
+                  <option value="">None</option>
+                  {editingEvent?.category &&
+                  !categories.includes(editingEvent.category) ? (
+                    <option value={editingEvent.category} disabled>
+                      {editingEvent.category} (removed)
+                    </option>
+                  ) : null}
+                  {categories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div>
                 <Label htmlFor="ev-station">Closest Station</Label>
