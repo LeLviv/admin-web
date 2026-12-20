@@ -6,6 +6,7 @@ import {
   MessageSquareWarning,
   ReceiptText,
   Siren,
+  Sparkles,
 } from "lucide-react";
 
 export interface NavItem {
@@ -56,5 +57,11 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     label: "Air Raid",
     href: "/dashboard/air-raid",
     icon: Siren,
+  },
+  {
+    id: "ai",
+    label: "AI",
+    href: "/dashboard/ai",
+    icon: Sparkles,
   },
 ];
