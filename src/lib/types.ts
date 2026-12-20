@@ -40,6 +40,22 @@ export interface EventRequestPayload {
   url?: string;
 }
 
+export interface EmbeddingStatusResponse {
+  provider: string;
+  model: string;
+  dimensions: number;
+  totalEvents: number;
+  withEmbedding: number;
+  withoutEmbedding: number;
+  byModel: Record<string, number>;
+}
+
+export interface EmbeddingRegenerateResponse {
+  total: number;
+  updated: number;
+  failed: number;
+}
+
 export type SurveyStatus = "ACTIVE" | "CANCELED" | "EXPIRED";
 
 export interface SurveyOptionDto {
