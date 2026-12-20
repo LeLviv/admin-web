@@ -170,10 +170,6 @@ export default function AirRaidPage() {
         <Card>
           <CardHeader>
             <CardTitle>Current Status (AIR)</CardTitle>
-            <CardDescription>
-              Read from GET /api/v1/air-raid. Other alert types are write-only
-              in the current backend API.
-            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between rounded-md border border-border bg-surface-muted/50 px-4 py-3">

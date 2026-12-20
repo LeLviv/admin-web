@@ -6,6 +6,7 @@ import {
   CalendarDays,
   ClipboardList,
   MessageSquareWarning,
+  ReceiptText,
   Siren,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
@@ -79,7 +80,7 @@ export default function DashboardOverviewPage() {
         description="Quick summary across active LeLviv administration modules."
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Link href="/dashboard/events" className="group">
           <Card className="transition-colors group-hover:border-border-strong">
             <CardContent className="flex items-start justify-between">
@@ -118,6 +119,20 @@ export default function DashboardOverviewPage() {
                 </p>
               </div>
               <MessageSquareWarning className="h-4 w-4 text-text-muted" />
+            </CardContent>
+          </Card>
+        </Link>
+
+        <Link href="/dashboard/fines" className="group">
+          <Card className="transition-colors group-hover:border-border-strong">
+            <CardContent className="flex items-start justify-between">
+              <div>
+                <p className="text-xs text-text-muted">Fines</p>
+                <p className="mt-1 text-sm font-medium text-text-muted">
+                  Issue &amp; manage
+                </p>
+              </div>
+              <ReceiptText className="h-4 w-4 text-text-muted" />
             </CardContent>
           </Card>
         </Link>
