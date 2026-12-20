@@ -4,6 +4,7 @@ import {
   ClipboardList,
   LayoutDashboard,
   MessageSquareWarning,
+  ReceiptText,
   Siren,
 } from "lucide-react";
 
@@ -43,6 +44,12 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     label: "Complaints",
     href: "/dashboard/complaints",
     icon: MessageSquareWarning,
+  },
+  {
+    id: "fines",
+    label: "Fines",
+    href: "/dashboard/fines",
+    icon: ReceiptText,
   },
   {
     id: "air-raid",

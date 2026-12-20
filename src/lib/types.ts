@@ -91,3 +91,47 @@ export type AlertType = (typeof ALERT_TYPES)[number];
 export const ALERT_STATUSES = ["UNKNOWN", "NONE", "YELLOW", "RED"] as const;
 
 export type AlertStatus = (typeof ALERT_STATUSES)[number];
+
+export const FINE_TYPES = [
+  "PARKING",
+  "TRAFFIC_RULES",
+  "PUBLIC_TRANSPORT",
+  "OTHER",
+] as const;
+
+export type FineType = (typeof FINE_TYPES)[number];
+
+export type FineStatus = "UNPAID" | "PAID" | "CANCELLED";
+
+export interface FineResponse {
+  id: string;
+  fineNumber: string;
+  fineType: FineType;
+  licensePlate: string | null;
+  status: FineStatus;
+  originalAmountKopiyok: number;
+  payableAmountKopiyok: number;
+  discountActive: boolean;
+  discountUntil: string | null;
+  violationTitle: string;
+  violationDetails: string | null;
+  articleCode: string | null;
+  location: string | null;
+  issuedAt: string;
+  dueDate: string | null;
+  paidAt: string | null;
+}
+
+export interface CreateFineRequestPayload {
+  fineNumber: string;
+  fineType: FineType;
+  licensePlate?: string | null;
+  amountKopiyok: number;
+  violationTitle: string;
+  violationDetails?: string | null;
+  articleCode?: string | null;
+  location?: string | null;
+  issuedAt?: string | null;
+  dueDate?: string | null;
+  earlyDiscountEnabled?: boolean;
+}
